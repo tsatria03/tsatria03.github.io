@@ -19,8 +19,12 @@ HTML and correct heading structure matter more than visual design.
 - `index.html` — the landing page, linking to each project.
 - `projects/apps/<Name>/index.html` — one page per app.
 - `projects/games/<Name>/index.html` — one page per game.
-- `misc/audio_game_info/index.html` — an informational page about audio game genres.
-- `aidocks/` — Claude's project memory notes (see below). Not part of the site.
+- `misc/AccessibleIconGenerator/` and `misc/GuessTheNumber/` — two of Tony's own
+  JavaScript apps hosted on the site, linked from the landing page under
+  Miscellaneous. (The old `misc/audio_game_info/` page was removed 2026-12-19.)
+- `aidocks/` (notes), `CLAUDE.md` (this guide) and `build/` (an accessible git
+  helper) are tracked in git but kept out of the published site by `_config.yml`
+  (see Memory below). `_config.yml` itself is the Jekyll config that does this.
 
 ## Intentional decisions — do not "fix" these
 
@@ -37,7 +41,12 @@ HTML and correct heading structure matter more than visual design.
 
 Store project memories in the `aidocks/` folder, following the same convention
 as Tony's other NVGT projects (see `games/StrideRush/aidocks/` for the fullest
-example). The folder is gitignored, so none of it reaches the live site.
+example). As of 2026-12-19 the folder is tracked in git (so it survives a fresh
+clone) but excluded from the published site via `_config.yml`, so none of it is
+reachable at a `tsatria03.github.io/aidocks/` URL. It is NOT private, though:
+because this repo is public, aidocks is readable by anyone on github.com. Keep
+the `_config.yml` exclude list intact, and do not put anything truly sensitive
+in aidocks.
 
 Two subfolders:
 
