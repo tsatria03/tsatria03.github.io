@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guess The Number</title>
+<meta name="description" content="A quick beginner game made in javascript.">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23222'/><text x='8' y='12' font-family='Arial,sans-serif' font-size='11' font-weight='bold' text-anchor='middle' fill='%23fff'>T</text></svg>">
+
+<style>
+.sr-only {
+    position:absolute;
+    left:-10000px;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+}
+#settingsScreen,
+#gameArea {
+    display: none;
+}
+</style>
+
+<meta name="theme-color" content="#000000">
+</head>
+
+<body>
+
+<main>
+
+<div id="menuScreen">
+
+<h1 id="menuTitle" tabindex="-1">GuessTheNumber</h1>
+
+<p>
+Welcome to GuessTheNumber! The computer will pick a random number. Guess it before you run out of tries.
+</p>
+
+<button onclick="startGame()">Start Game</button><br>
+<button onclick="openSettings()">Change Settings</button><br><br>
+
+</div>
+
+<div id="settingsScreen">
+
+<h2 id="settingsTitle" tabindex="-1">Game Settings</h2>
+
+<label for="min">Minimum number</label><br>
+<input type="number" id="min" value="1" min="1"><br><br>
+
+<label for="max">Maximum number</label><br>
+<input type="number" id="max" value="10" min="1"><br><br>
+
+<label for="tries">Number of tries</label><br>
+<input type="number" id="tries" value="5" min="1"><br><br>
+
+<button onclick="showMenu()">Cancel</button><br><br>
+<button onclick="closeSettings()">Save Settings</button><br><br>
+
+</div>
+
+<div id="gameArea">
+
+<div id="notification-area" aria-live="assertive" aria-atomic="true"></div>
+
+<label for="guessInput">Enter your guess</label><br>
+<input type="number" id="guessInput" min="1"><br>
+
+<button onclick="makeGuess()">Submit Guess</button><br><br>
+
+</div>
+
+</main>
+
+<script src="modules/sound.js"></script>
+<script src="modules/options.js"></script>
+<script src="modules/speech.js"></script>
+<script src="index.js"></script>
+
+<script>
+
+window.addEventListener("load", async () => {
+    SoundModule.init();
+    SoundModule.preloadAll();
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+            SoundModule.init();
+        }
+    });
+    showMenu();
+});
+
+</script>
+
+</body>
+</html>
