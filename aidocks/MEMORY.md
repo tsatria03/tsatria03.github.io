@@ -6,7 +6,7 @@ The [[name]] links across these memories resolve to aidocks/general/<name>.md or
 - [Archive passwords](general/project_archive_passwords.md) — passwords in download filenames are an antivirus workaround, not security
 - [version.txt is for auto-updaters](general/project_version_txt_autoupdater.md) — StrideRush, ToyMania and SimpleFighter have one (plus SimpleFighter a sounds folder) for their in-app updaters; audio no longer gitignored
 - [New File scratch pads](general/project_new_file_scratchpads.md) — New File.txt and New File2.txt are Tony's, never delete them; gitignored
-- [Git tools](general/project_git_tools.md) — build/ holds an accessible git helper; gitignored, not published
+- [Git tools](general/project_git_tools.md) — build/ holds an accessible git helper; now tracked (2026-12-19) but excluded from the published site via _config.yml
 - [Repo ownership](general/project_repo_ownership.md) — full inventory of all 64 source repos as Tony classified them (his own vs ports/forks/mirrors vs what belongs on the site); gh's --source can't be trusted (deleted-upstream forks)
 
 ## Feedback: how Tony wants me to work
