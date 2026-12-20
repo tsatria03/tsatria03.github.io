@@ -5,3 +5,7 @@
 exclude:
   - aidocks
   - CLAUDE.md
+  - build
+  - .gitattributes
+  - .gitignore
+  - README.md
