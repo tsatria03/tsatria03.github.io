@@ -1,0 +1,7 @@
+# GitHub Pages (Jekyll) configuration.
+# Keep these paths in the repo but out of the published site, so they are not
+# reachable at https://tsatria03.github.io/<path>/. This does NOT make them
+# private: the repo is public, so they remain readable on github.com.
+exclude:
+  - aidocks
+  - CLAUDE.md
