@@ -15,7 +15,7 @@ def _find_repo_dir():
     return SCRIPT_DIR
 REPO_DIR = _find_repo_dir()
 
-TITLE = "tsatria03's Git Tools"
+TITLE = "Repository Git Tools"
 
 def ask(prompt, enter_yes=False):
     # With enter_yes, a bare Enter counts as Y, and the prompt says so in words, since a screen reader doesn't voice capitals.
@@ -33,12 +33,29 @@ def clip(text):
 
 # ── Commit ────────────────────────────────────────────────────────────────────
 
+def _upstream():
+    # The current branch's configured upstream (e.g. origin/main), or None if it has none.
+    # This is the correct reference for "what have I not pushed"; origin/HEAD is not, because
+    # it always names the remote's default branch regardless of the branch you are actually on.
+    res = run(["git", "rev-parse", "--abbrev-ref", "@{upstream}"], capture=True)
+    if res.returncode != 0:
+        return None
+    return res.stdout.strip() or None
+
 def unpushed_count():
-    out = run_out(["git", "log", "origin/HEAD..HEAD", "--oneline"])
+    # Returns the count, or None meaning "no upstream set, so it cannot be known" -- callers
+    # must tell None apart from 0, because 0 means nothing to push and None means we don't know.
+    up = _upstream()
+    if up is None:
+        return None
+    out = run_out(["git", "log", f"{up}..HEAD", "--oneline"])
     return len([l for l in out.splitlines() if l.strip()])
 
 def do_commit():
-    status = run_out(["git", "status", "--short"])
+    # --untracked-files=all expands untracked folders to their individual files, so the
+    # count matches what "git add -A" will actually stage. Without it, git collapses an
+    # untracked directory (e.g. other/) to one line and the number undercounts the files.
+    status = run_out(["git", "status", "--short", "--untracked-files=all"])
     changes = len([l for l in status.splitlines() if l.strip()])
     print(f"Changes: {changes}")
     print()
@@ -102,6 +119,10 @@ def do_undo(unpushed):
     if unpushed == 0:
         print("Nothing to undo. All commits have been pushed.")
         return
+    if unpushed is None:
+        print("Warning: this branch has no upstream set, so I cannot confirm the last")
+        print("commit is unpushed. Undoing one you already pushed will desync the remote.")
+        print()
     last_msg = run_out(["git", "log", "-1", "--format=%s"])
     print(f"Last commit: {last_msg}")
     print()
@@ -115,10 +136,19 @@ def do_undo(unpushed):
         print("Commit undone. Your changes are still staged.")
 
 def do_push(unpushed):
+    up = _upstream()
+    if up is None:
+        print("This branch has no upstream set, so I cannot list what is unpushed.")
+        if not ask("Run git push anyway? (it may set the upstream for you)"):
+            print("Cancelled.")
+            return
+        result = run(["git", "push"])
+        print("Push complete." if result.returncode == 0 else "ERROR: Push failed.")
+        return
     if unpushed == 0:
         print("Nothing to push. All commits are already on the remote.")
         return
-    log = run_out(["git", "log", "origin/HEAD..HEAD", "--oneline"])
+    log = run_out(["git", "log", f"{up}..HEAD", "--oneline"])
     print(f"Unpushed commits ({unpushed}):")
     print()
     print(log)
@@ -243,8 +273,8 @@ def do_create_tag():
 def do_reset(sha):
     print("WARNING: Resetting will move HEAD to this commit.")
     print()
-    print(" 1. Soft (keeps changes staged)")
-    print(" 2. Hard (discards all changes permanently)")
+    print(" 1. Soft (keeps your changes staged)")
+    print(" 2. Hard (discards changes, and drops the commits after this one)")
     print(" 3. Cancel")
     print()
     choice = input("Choose reset type: ").strip()
@@ -256,7 +286,8 @@ def do_reset(sha):
     elif choice == "2":
         flag = "--hard"
         print()
-        print("WARNING: Hard reset will permanently discard all uncommitted changes.")
+        print("WARNING: Hard reset will discard every uncommitted change, and drop any")
+        print("commits after this one. Git's reflog may hold them for a while, but do not rely on it.")
     else:
         print("Invalid choice.")
         return False
@@ -276,13 +307,14 @@ def do_reset(sha):
 def menu():
     while True:
         unpushed = unpushed_count()
+        unpushed_label = "no upstream set" if unpushed is None else unpushed
         print()
         print("========================")
         print(f"  {TITLE}")
         print("========================")
         print(" 1. Make a commit")
-        print(f" 2. Undo last commit (unpushed: {unpushed})")
-        print(f" 3. Push commits (unpushed: {unpushed})")
+        print(f" 2. Undo last commit (unpushed: {unpushed_label})")
+        print(f" 3. Push commits (unpushed: {unpushed_label})")
         print(" 4. Show commit history")
         print(" 5. Create tag manually")
         print(" 6. Exit")
